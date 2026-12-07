@@ -238,6 +238,13 @@ header nav,.slot-launch small{font:16px var(--hand)}
 .boxbase .trinket[href="#gtm"] .label{bottom:-16%}
 header nav,.slot-launch small{font-size:clamp(18px,2vw,20px)}
 
+@media (pointer:coarse), (max-width:767px){
+ @media (prefers-reduced-motion:no-preference){
+  #little-lelin[open] .character-body canvas{animation:portrait-breathe 3.2s ease-in-out infinite}
+ }
+}
+@keyframes portrait-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+
 
 html[data-input="touch"] :is(button,a,dialog,[tabindex]):focus,
 html[data-input="touch"] .bag-hit:hover {outline:none}
@@ -459,8 +466,14 @@ function dressStage(index){
   }
   return bag.pop();
  }
+ const wholePortrait=matchMedia('(pointer: coarse), (max-width: 767px)');
  function draw(now){
   const img=images[pose];if(!stage.open||!img?.naturalWidth)return;
+  if(wholePortrait.matches||reduced.matches){
+   ctx.clearRect(0,0,canvas.width,canvas.height);
+   ctx.drawImage(img,8,5);
+   return;
+  }
   if(now-last>=32||reduced.matches||last===0){
    last=now;ctx.clearRect(0,0,canvas.width,canvas.height);
    const phase=reduced.matches?0:now/[360,520,410,530,610,285][pose];
@@ -491,7 +504,7 @@ function dressStage(index){
  });
  stage.addEventListener('click',e=>{if(!button.contains(e.target))stage.close()});
  stage.addEventListener('close',()=>{cancelAnimationFrame(frame);launch.focus({preventScroll:true})});
- window.addEventListener('resize',()=>{if(stage.open)size()});onMediaChange(reduced,()=>{if(stage.open)start()});
+ window.addEventListener('resize',()=>{if(stage.open)size()});for(const query of [reduced,wholePortrait])onMediaChange(query,()=>{if(stage.open)start()});
 })();
 const titles={"gtm":"未目｜GTM 实习生","brand":"百威中国｜市场营销实习生","education":"教育经历","campus":"校园与项目","life":"小羊的生活转盘","contact":"联系我"};
 const keys=Object.keys(titles);
